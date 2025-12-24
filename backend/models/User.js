@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+// Define User Schema (structure of user data)
 const userSchema = new mongoose.Schema({
+  // Basic user information
   name: {
     type: String,
     required: true,
@@ -18,6 +20,7 @@ const userSchema = new mongoose.Schema({
     required: true,
     minlength: 6
   },
+  // Optional profile information
   profile: {
     age: Number,
     gender: String,
@@ -25,17 +28,23 @@ const userSchema = new mongoose.Schema({
     medicalHistory: [String]
   }
 }, {
-  timestamps: true
+  timestamps: true // Automatically add createdAt and updatedAt
 });
 
+// Before saving user, encrypt the password
 userSchema.pre('save', async function(next) {
+  // Only hash password if it's new or modified
   if (!this.isModified('password')) return next();
+  
+  // Encrypt password
   this.password = await bcrypt.hash(this.password, 12);
   next();
 });
 
+// Method to check if password is correct during login
 userSchema.methods.comparePassword = async function(password) {
   return await bcrypt.compare(password, this.password);
 };
 
+// Export User model
 module.exports = mongoose.model('User', userSchema);

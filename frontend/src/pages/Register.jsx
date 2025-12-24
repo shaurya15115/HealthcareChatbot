@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 const Register = () => {
+  // State for form inputs
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -13,19 +14,27 @@ const Register = () => {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  
+  // Hooks
   const { register } = useAuth()
   const navigate = useNavigate()
 
+  // Handle input changes
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+    setFormData({ 
+      ...formData, 
+      [e.target.name]: e.target.value 
+    })
   }
 
+  // Handle form submission
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
+    e.preventDefault() // Prevent page reload
+    setError('') // Clear previous errors
+    setLoading(true) // Show loading state
 
     try {
+      // Prepare user data
       const userData = {
         name: formData.name,
         email: formData.email,
@@ -37,12 +46,16 @@ const Register = () => {
         }
       }
 
+      // Try to register
       await register(userData)
+      
+      // Success! Go to chat page
       navigate('/chat')
     } catch (err) {
+      // Show error message
       setError(err.response?.data?.message || 'Registration failed')
     } finally {
-      setLoading(false)
+      setLoading(false) // Hide loading state
     }
   }
 
@@ -53,8 +66,13 @@ const Register = () => {
         <p style={{ textAlign: 'center', color: '#666', marginBottom: '20px' }}>
           Join our AI Health Assistant
         </p>
+        
+        {/* Show error if any */}
         {error && <div className="error">{error}</div>}
+        
+        {/* Registration form */}
         <form onSubmit={handleSubmit}>
+          {/* Required fields */}
           <div className="form-group">
             <label>Full Name</label>
             <input
@@ -65,6 +83,7 @@ const Register = () => {
               required
             />
           </div>
+          
           <div className="form-group">
             <label>Email</label>
             <input
@@ -75,6 +94,7 @@ const Register = () => {
               required
             />
           </div>
+          
           <div className="form-group">
             <label>Password</label>
             <input
@@ -86,6 +106,8 @@ const Register = () => {
               minLength="6"
             />
           </div>
+          
+          {/* Optional fields */}
           <div className="form-group">
             <label>Age</label>
             <input
@@ -96,6 +118,7 @@ const Register = () => {
               placeholder="Optional"
             />
           </div>
+          
           <div className="form-group">
             <label>Gender</label>
             <select name="gender" value={formData.gender} onChange={handleChange}>
@@ -105,6 +128,7 @@ const Register = () => {
               <option value="other">Other</option>
             </select>
           </div>
+          
           <div className="form-group">
             <label>Phone</label>
             <input
@@ -115,10 +139,13 @@ const Register = () => {
               placeholder="Optional"
             />
           </div>
+          
           <button type="submit" className="btn" disabled={loading}>
             {loading ? 'Creating Account...' : 'Register'}
           </button>
         </form>
+        
+        {/* Link to login page */}
         <div className="link-text">
           Already have an account? <Link to="/login">Login here</Link>
         </div>
