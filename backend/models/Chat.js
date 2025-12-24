@@ -1,37 +1,34 @@
 const mongoose = require('mongoose');
 
-// Define Message Schema (structure of each message)
 const messageSchema = new mongoose.Schema({
   role: {
     type: String,
-    enum: ['user', 'bot'], // Can only be 'user' or 'bot'
+    enum: ['user', 'bot'],
     required: true
   },
   content: {
-    type: String, // The actual message text
+    type: String,
     required: true
   },
   timestamp: {
     type: Date,
-    default: Date.now // Automatically set current time
+    default: Date.now
   }
 });
 
-// Define Chat Schema (structure of chat session)
 const chatSchema = new mongoose.Schema({
   user: {
-    type: mongoose.Schema.Types.ObjectId, // Link to User
+    type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
   },
-  messages: [messageSchema], // Array of messages
+  messages: [messageSchema],
   isActive: {
     type: Boolean,
-    default: true // Is this chat session active?
+    default: true
   }
 }, {
-  timestamps: true // Automatically add createdAt and updatedAt
+  timestamps: true
 });
 
-// Export Chat model
 module.exports = mongoose.model('Chat', chatSchema);

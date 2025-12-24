@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 const Register = () => {
-  // State for form inputs
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -15,11 +14,9 @@ const Register = () => {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   
-  // Hooks
   const { register } = useAuth()
   const navigate = useNavigate()
 
-  // Handle input changes
   const handleChange = (e) => {
     setFormData({ 
       ...formData, 
@@ -27,14 +24,12 @@ const Register = () => {
     })
   }
 
-  // Handle form submission
   const handleSubmit = async (e) => {
-    e.preventDefault() // Prevent page reload
-    setError('') // Clear previous errors
-    setLoading(true) // Show loading state
+    e.preventDefault()
+    setError('')
+    setLoading(true)
 
     try {
-      // Prepare user data
       const userData = {
         name: formData.name,
         email: formData.email,
@@ -46,16 +41,12 @@ const Register = () => {
         }
       }
 
-      // Try to register
       await register(userData)
-      
-      // Success! Go to chat page
       navigate('/chat')
     } catch (err) {
-      // Show error message
       setError(err.response?.data?.message || 'Registration failed')
     } finally {
-      setLoading(false) // Hide loading state
+      setLoading(false)
     }
   }
 
@@ -67,12 +58,9 @@ const Register = () => {
           Join our AI Health Assistant
         </p>
         
-        {/* Show error if any */}
         {error && <div className="error">{error}</div>}
         
-        {/* Registration form */}
         <form onSubmit={handleSubmit}>
-          {/* Required fields */}
           <div className="form-group">
             <label>Full Name</label>
             <input
@@ -107,7 +95,6 @@ const Register = () => {
             />
           </div>
           
-          {/* Optional fields */}
           <div className="form-group">
             <label>Age</label>
             <input
@@ -145,7 +132,6 @@ const Register = () => {
           </button>
         </form>
         
-        {/* Link to login page */}
         <div className="link-text">
           Already have an account? <Link to="/login">Login here</Link>
         </div>

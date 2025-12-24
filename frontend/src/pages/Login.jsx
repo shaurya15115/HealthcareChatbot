@@ -3,33 +3,26 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 const Login = () => {
-  // State for form inputs
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   
-  // Hooks
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  // Handle form submission
   const handleSubmit = async (e) => {
-    e.preventDefault() // Prevent page reload
-    setError('') // Clear previous errors
-    setLoading(true) // Show loading state
+    e.preventDefault()
+    setError('')
+    setLoading(true)
 
     try {
-      // Try to login
       await login(email, password)
-      
-      // Success! Go to chat page
       navigate('/chat')
     } catch (err) {
-      // Show error message
       setError(err.response?.data?.message || 'Login failed')
     } finally {
-      setLoading(false) // Hide loading state
+      setLoading(false)
     }
   }
 
@@ -38,10 +31,8 @@ const Login = () => {
       <div className="auth-card">
         <h2>AI Health Assistant Login</h2>
         
-        {/* Show error if any */}
         {error && <div className="error">{error}</div>}
         
-        {/* Login form */}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Email</label>
@@ -68,7 +59,6 @@ const Login = () => {
           </button>
         </form>
         
-        {/* Link to register page */}
         <div className="link-text">
           Don't have an account? <Link to="/register">Register here</Link>
         </div>

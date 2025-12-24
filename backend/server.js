@@ -1,29 +1,34 @@
-// Import required packages
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-require('dotenv').config(); // Load environment variables from .env file
+const cookieParser = require('cookie-parser');
+const session = require('express-session');
+require('dotenv').config();
 
-// Create Express app
 const app = express();
 
-// Enable CORS (allows frontend to talk to backend)
 app.use(cors());
-
-// Parse JSON data from requests
 app.use(express.json());
+app.use(cookieParser());
 
-// Connect to MongoDB database
+app.use(session({
+  secret: process.env.JWT_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: { 
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true
+  }
+}));
+
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('✅ MongoDB connected'))
   .catch(err => console.log('❌ MongoDB error:', err));
 
-// Setup API routes
-app.use('/api/auth', require('./routes/auth')); // Login & Register routes
-app.use('/api/chat', require('./routes/chat')); // Chat & OpenAI routes
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/chat', require('./routes/chat'));
 
-// Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+  console.log(`🚀 HTTP Server running on http://localhost:${PORT}`);
 });

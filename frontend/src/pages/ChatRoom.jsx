@@ -4,33 +4,27 @@ import { useAuth } from '../context/AuthContext'
 import axios from 'axios'
 
 const ChatRoom = () => {
-  // State variables
-  const [messages, setMessages] = useState([]) // All chat messages
-  const [newMessage, setNewMessage] = useState('') // Current input
-  const [loading, setLoading] = useState(false) // AI is thinking
-  const [chatId, setChatId] = useState(null) // Current chat session ID
+  const [messages, setMessages] = useState([])
+  const [newMessage, setNewMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [chatId, setChatId] = useState(null)
   
-  // Hooks
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const messagesEndRef = useRef(null) // For auto-scroll
+  const messagesEndRef = useRef(null)
 
-  // On component load, get chat session
   useEffect(() => {
     fetchChatSession()
   }, [])
 
-  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     scrollToBottom()
   }, [messages])
 
-  // Scroll to bottom of chat
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  // Get or create chat session
   const fetchChatSession = async () => {
     try {
       const response = await axios.get('/api/chat/session')
@@ -41,18 +35,15 @@ const ChatRoom = () => {
     }
   }
 
-  // Send message to AI
   const handleSendMessage = async (e) => {
-    e.preventDefault() // Prevent page reload
+    e.preventDefault()
     
-    // Don't send empty messages
     if (!newMessage.trim() || loading) return
 
     const userMsg = newMessage
-    setNewMessage('') // Clear input immediately
-    setLoading(true) // Show "typing..." indicator
+    setNewMessage('')
+    setLoading(true)
 
-    // Add user message to chat immediately
     const tempUserMsg = {
       role: 'user',
       content: userMsg,
@@ -61,41 +52,36 @@ const ChatRoom = () => {
     setMessages(prev => [...prev, tempUserMsg])
 
     try {
-      // Send message to backend and get AI response
       const response = await axios.post('/api/chat/message', {
         message: userMsg
       })
 
-      // Replace temp message with actual messages from server
       setMessages(prev => {
-        const withoutTemp = prev.slice(0, -1) // Remove temp message
+        const withoutTemp = prev.slice(0, -1)
         return [...withoutTemp, response.data.userMessage, response.data.botMessage]
       })
     } catch (error) {
       console.error('Error sending message:', error)
       
-      // Show error message
       setMessages(prev => [...prev, {
         role: 'bot',
         content: 'Sorry, I encountered an error. Please try again.',
         timestamp: new Date()
       }])
     } finally {
-      setLoading(false) // Hide "typing..." indicator
+      setLoading(false)
     }
   }
 
-  // Start new chat session
   const handleNewChat = async () => {
     try {
       await axios.post('/api/chat/end-session')
-      await fetchChatSession() // Get new session
+      await fetchChatSession()
     } catch (error) {
       console.error('Error starting new chat:', error)
     }
   }
 
-  // Logout user
   const handleLogout = () => {
     logout()
     navigate('/login')
@@ -104,7 +90,6 @@ const ChatRoom = () => {
   return (
     <div className="container">
       <div className="chat-room">
-        {/* Header */}
         <div className="chat-header">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
             <div>
@@ -114,7 +99,6 @@ const ChatRoom = () => {
               </p>
             </div>
             <div style={{ display: 'flex', gap: '10px' }}>
-              {/* New Chat button */}
               <button 
                 onClick={handleNewChat}
                 style={{ 
@@ -130,7 +114,6 @@ const ChatRoom = () => {
                 New Chat
               </button>
               
-              {/* Logout button */}
               <button 
                 onClick={handleLogout}
                 className="btn-secondary"
@@ -142,7 +125,6 @@ const ChatRoom = () => {
           </div>
         </div>
 
-        {/* Messages area */}
         <div className="chat-messages">
           {messages.map((message, index) => (
             <div 
@@ -150,22 +132,18 @@ const ChatRoom = () => {
               className={message.role === 'user' ? 'message sent' : 'message received'}
               style={{ whiteSpace: 'pre-line' }}
             >
-              {/* Sender name */}
               <div className="message-sender">
                 {message.role === 'user' ? 'You' : '🤖 AI Assistant'}
               </div>
               
-              {/* Message content */}
               <div>{message.content}</div>
               
-              {/* Timestamp */}
               <div className="message-time">
                 {new Date(message.timestamp).toLocaleTimeString()}
               </div>
             </div>
           ))}
           
-          {/* Show "typing..." when AI is thinking */}
           {loading && (
             <div className="message received">
               <div className="message-sender">🤖 AI Assistant</div>
@@ -173,11 +151,9 @@ const ChatRoom = () => {
             </div>
           )}
           
-          {/* Auto-scroll anchor */}
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input area */}
         <form onSubmit={handleSendMessage} className="chat-input">
           <input
             type="text"
@@ -191,7 +167,6 @@ const ChatRoom = () => {
           </button>
         </form>
 
-        {/* Disclaimer */}
         <div style={{ 
           padding: '10px', 
           textAlign: 'center', 

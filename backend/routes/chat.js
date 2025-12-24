@@ -4,21 +4,17 @@ const auth = require('../middleware/auth');
 const OpenAI = require('openai');
 const router = express.Router();
 
-// Initialize OpenAI with API key
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY
 });
 
-// GET CHAT SESSION - Get or create new chat session
 router.get('/session', auth, async (req, res) => {
   try {
-    // End any previous active sessions
     await Chat.updateMany(
       { user: req.userId, isActive: true },
       { isActive: false }
     );
 
-    // Create new chat session with welcome message
     const chat = new Chat({
       user: req.userId,
       messages: [{
@@ -36,45 +32,37 @@ router.get('/session', auth, async (req, res) => {
   }
 });
 
-// SEND MESSAGE - Send message and get AI response
 router.post('/message', auth, async (req, res) => {
   try {
     const { message } = req.body;
 
-    // Find active chat session
     let chat = await Chat.findOne({ user: req.userId, isActive: true });
 
     if (!chat) {
       return res.status(404).json({ message: 'Chat session not found' });
     }
 
-    // Add user's message to chat
     chat.messages.push({
       role: 'user',
       content: message,
       timestamp: new Date()
     });
 
-    // Prepare conversation history for OpenAI
     const conversationHistory = chat.messages.map(msg => ({
       role: msg.role === 'bot' ? 'assistant' : 'user',
       content: msg.content
     }));
 
-    // Get AI response from OpenAI
     const aiResponse = await getAIResponse(conversationHistory);
     
-    // Add AI's response to chat
     chat.messages.push({
       role: 'bot',
       content: aiResponse,
       timestamp: new Date()
     });
 
-    // Save chat to database
     await chat.save();
 
-    // Send both messages back to frontend
     res.json({
       userMessage: chat.messages[chat.messages.length - 2],
       botMessage: chat.messages[chat.messages.length - 1]
@@ -85,10 +73,8 @@ router.post('/message', auth, async (req, res) => {
   }
 });
 
-// END SESSION - End current chat session (for "New Chat" button)
 router.post('/end-session', auth, async (req, res) => {
   try {
-    // Mark current session as inactive
     await Chat.updateOne(
       { user: req.userId, isActive: true },
       { isActive: false }
@@ -100,10 +86,8 @@ router.post('/end-session', auth, async (req, res) => {
   }
 });
 
-// FUNCTION: Get AI Response from OpenAI
 async function getAIResponse(conversationHistory) {
   try {
-    // System prompt - tells AI how to behave
     const systemPrompt = {
       role: 'system',
       content: `You are a helpful and empathetic AI health assistant. Your role is to:
@@ -136,21 +120,17 @@ If the user mentions any of these, immediately advise calling emergency services
 Format your responses in a friendly, easy-to-read manner.`
     };
 
-    // Call OpenAI API
     const completion = await openai.chat.completions.create({
       model: 'gpt-3.5-turbo',
       messages: [systemPrompt, ...conversationHistory],
-      temperature: 0.7, // Controls creativity (0-1)
-      max_tokens: 500 // Maximum response length
+      temperature: 0.7,
+      max_tokens: 500
     });
 
-    // Return AI's response
     return completion.choices[0].message.content;
     
   } catch (error) {
     console.error('OpenAI API Error:', error);
-    
-    // Fallback response if OpenAI fails
     return 'I apologize, but I\'m having trouble processing your request right now. Please try again in a moment. If you\'re experiencing a medical emergency, please call 911 or visit your nearest emergency room immediately.';
   }
 }
